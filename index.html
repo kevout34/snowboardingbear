@@ -43,7 +43,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 .primary { white-space: nowrap; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px; padding: 9px 18px; font-weight: 800; }
 .primary:active { transform: translateY(1px); }
 .ghost { white-space: nowrap; background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; color: var(--text); }
-body.riding #rideBtn { background: #ff6b4a; color: #2b0a02; }
+
 
 /* stage */
 #stage { position: relative; min-height: 0; overflow: hidden; }
@@ -203,12 +203,65 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .ver { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 2px; }
 .lvfoot { font-size: 11px; color: var(--muted); text-align: right; padding: 6px 10px 2px; border-top: 1px solid var(--line); margin-top: 4px; }
 
+/* ---- distinct action buttons ---- */
+.btn-ride, .btn-edit, .btn-next { white-space: nowrap; border-radius: 12px; font-weight: 800; padding: 9px 18px; cursor: pointer; }
+.btn-ride { background: linear-gradient(180deg, #5cf09b, #24c464); color: #053b1b; border: 0; box-shadow: 0 3px 0 #138a43; }
+.btn-ride:active { transform: translateY(2px); box-shadow: 0 1px 0 #138a43; }
+.btn-ride.small { padding: 8px 14px; font-size: 14px; }
+body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); color: #2b0a02; box-shadow: 0 3px 0 #a82a14; }
+.btn-edit { background: #ffffff; color: #13233a; border: 2px solid #9fc4ea; box-shadow: 0 3px 0 #9fc4ea; }
+.btn-edit:active { transform: translateY(2px); box-shadow: 0 1px 0 #9fc4ea; }
+.btn-next { background: linear-gradient(180deg, #ffb347, #ff7a1a); color: #3a1600; border: 0; box-shadow: 0 3px 0 #b8500a; font-size: 16px; padding: 10px 20px; }
+.btn-next:active { transform: translateY(2px); box-shadow: 0 1px 0 #b8500a; }
+.btn-next.pro-next { background: linear-gradient(180deg, #ffe17a, #ffb238); color: #3a2500; box-shadow: 0 3px 0 #b8860b; }
+#overlay .card .row { align-items: center; }
+
+/* ---- welcome screen ---- */
+#welcome { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden; transition: opacity .35s, transform .35s; }
+#welcome.hidden { display: none; }
+#welcome.leaving { opacity: 0; transform: scale(1.04); }
+.wbg { position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 80% 14%, rgba(255,250,225,.95) 0 50px, rgba(255,250,225,0) 140px),
+    linear-gradient(180deg, #4f93d6 0%, #a9d0f0 55%, #eef6fc 100%); }
+.wbg::before { content: ''; position: absolute; left: -5%; right: -5%; bottom: 0; height: 52%;
+  background: #a8c2dc; clip-path: polygon(0 60%, 12% 30%, 22% 48%, 36% 12%, 50% 44%, 63% 20%, 78% 46%, 90% 26%, 100% 40%, 100% 100%, 0 100%); }
+.wbg::after { content: ''; position: absolute; left: -10%; right: -10%; bottom: -12%; height: 34%; background: #fbfdff; border-radius: 50% 50% 0 0; }
+.wcontent { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px; max-height: 100dvh; }
+.wtitle { margin: 0; font-size: clamp(30px, 6.5vw, 64px); font-weight: 900; color: #fff; letter-spacing: .5px; line-height: 1;
+  text-shadow: 0 4px 0 #0b2f66, 0 8px 18px rgba(0,0,0,.25); text-align: center; }
+.wtitle span { color: #ffd23f; }
+.hero { width: min(64vh, 78vw, 420px); }
+.hero-bear { width: 100%; height: auto; display: block; filter: drop-shadow(0 10px 14px rgba(20,50,90,.25)); animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-8px) rotate(1.5deg); } }
+.play { font-size: 24px; padding: 14px 46px; border-radius: 16px; }
+.wsub { margin: 4px 0 0; color: #1d3c63; font-weight: 600; font-size: 14px; text-align: center; }
+.wver { position: absolute; right: 14px; bottom: 8px; font-size: 11px; color: #5a7699; }
+.brand { cursor: pointer; }
+@media (max-height: 520px) {
+  .wcontent { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto auto; column-gap: 28px; row-gap: 8px; align-items: center; justify-items: center; }
+  .hero { grid-column: 1; grid-row: 1 / 4; width: min(78vh, 300px); }
+  .wtitle { grid-column: 2; grid-row: 1; font-size: 38px; }
+  #playBtn { grid-column: 2; grid-row: 2; }
+  .wsub { grid-column: 2; grid-row: 3; max-width: 260px; }
+}
+
 </style>
 </head>
 <body>
+  <div id="welcome" class="hidden">
+    <div class="wbg"></div>
+    <div class="wcontent">
+      <h1 class="wtitle"><span>Snowboarding</span> Bear</h1>
+      <div class="hero"></div>
+      <button id="playBtn" class="btn-ride play">▶ Play</button>
+      <p class="wsub">Build the run · Hit the jumps · Ride into the portal</p>
+      <span id="wver" class="wver"></span>
+    </div>
+  </div>
   <div id="app">
     <header id="topbar">
-      <div class="brand"><span class="logo">🐻</span> Snowboarding Bear <span id="ver" class="ver"></span></div>
+      <div class="brand" title="Home"><span class="logo">🐻</span> Snowboarding Bear <span id="ver" class="ver"></span></div>
       <div class="lvlnav">
         <button id="prevLvl" class="navbtn" aria-label="Previous level">‹</button>
         <button id="lvlName"></button>
@@ -218,10 +271,9 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
       <div id="hint"></div>
       <div class="spacer"></div>
       <span id="pieceCount" class="pill"></span>
-      <button id="proBtn" class="pro" title="Unlock Pro Runs">👑 Pro</button>
       <button id="undoBtn" class="ghost" title="Undo (Ctrl/Cmd+Z)" disabled>↶ Undo</button>
       <button id="clearBtn" class="ghost">Clear</button>
-      <button id="rideBtn" class="primary">▶ Ride</button>
+      <button id="rideBtn" class="btn-ride">▶ Ride</button>
     </header>
 
     <main id="stage">
@@ -231,9 +283,9 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
           <h2 id="ovTitle"></h2>
           <p id="ovMsg"></p>
           <div class="row">
-            <button id="ovEdit" class="ghost">✎ Edit run</button>
-            <button id="ovRetry" class="primary">↻ Ride again</button>
-            <button id="ovNext" class="primary hidden">Next level →</button>
+            <button id="ovEdit" class="btn-edit">✎ Edit run</button>
+            <button id="ovRetry" class="btn-ride">↻ Ride again</button>
+            <button id="ovNext" class="btn-next hidden">Next level →</button>
           </div>
         </div>
       </div>
@@ -242,7 +294,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
           <button id="pwClose" class="pwx" aria-label="Close">✕</button>
           <div class="crown">👑</div>
           <h2 id="pwTitle">Unlock Pro Runs</h2>
-          <p class="pwsub">5 harder levels: multi-gap runs, horizontal crevices and more.<br><strong id="pwPrice"></strong></p>
+          <p class="pwsub"><span id="pwLead">5 harder levels: multi-gap runs, horizontal crevices and more.</span><br><strong id="pwPrice"></strong></p>
           <ul id="pwLevels"></ul>
           <button id="pwBuy" class="primary big">Subscribe</button>
           <button id="pwRestore" class="linkbtn">Restore purchases</button>
@@ -269,7 +321,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 // Game version. Bump this (and add a CHANGELOG.md entry) for each saved release.
 (function (G) {
   const MTB = (G.MTB = G.MTB || {});
-  MTB.VERSION = '1.1';
+  MTB.VERSION = '1.2';
   MTB.GAME = 'Snowboarding Bear';
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -460,6 +512,130 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
       ],
     },
   ];
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+// Welcome screen: big cartoon bear + "tap to play".
+// His goggles are on upside down, just like the original childhood drawing.
+(function (G) {
+  const MTB = (G.MTB = G.MTB || {});
+
+  const BEAR_SVG = `
+<svg class="hero-bear" viewBox="0 0 420 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Snowboarding bear wearing upside-down goggles">
+  <defs>
+    <radialGradient id="fur" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#a8703f"/><stop offset=".7" stop-color="#8a5a34"/><stop offset="1" stop-color="#6b4224"/></radialGradient>
+    <radialGradient id="furHead" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#b07a46"/><stop offset=".65" stop-color="#8a5a34"/><stop offset="1" stop-color="#65401f"/></radialGradient>
+    <radialGradient id="belly" cx="45%" cy="35%" r="65%"><stop offset="0" stop-color="#f0cc9c"/><stop offset="1" stop-color="#d3a26e"/></radialGradient>
+    <linearGradient id="lens" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd23f"/><stop offset=".45" stop-color="#ff8a1c"/><stop offset="1" stop-color="#d9387a"/></linearGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f6feb"/><stop offset=".5" stop-color="#3b8cff"/><stop offset="1" stop-color="#1f6feb"/></linearGradient>
+    <linearGradient id="scarf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset="1" stop-color="#c81e3a"/></linearGradient>
+  </defs>
+
+  <!-- snow mound + spray -->
+  <ellipse cx="210" cy="412" rx="190" ry="22" fill="#e4eef7"/>
+  <g fill="#ffffff" opacity=".95">
+    <circle cx="58" cy="372" r="12"/><circle cx="40" cy="352" r="8"/><circle cx="72" cy="345" r="7"/><circle cx="28" cy="330" r="5"/>
+    <circle cx="52" cy="318" r="4"/><circle cx="85" cy="388" r="9"/><circle cx="18" cy="372" r="6"/>
+  </g>
+
+  <!-- snowboard -->
+  <g transform="rotate(-7 210 380)">
+    <path d="M62 372 Q60 394 86 398 H334 Q360 394 358 372 Q350 386 334 386 H86 Q70 386 62 372Z" fill="url(#board)" stroke="#0b2f66" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M150 391 H270" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>
+    <path d="M110 391 l10 0 M300 391 l10 0" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    <rect x="128" y="368" width="44" height="14" rx="5" fill="#222" />
+    <rect x="248" y="368" width="44" height="14" rx="5" fill="#222" />
+  </g>
+
+  <!-- legs -->
+  <path d="M152 372 Q140 330 172 300" stroke="#4e2f17" stroke-width="40" stroke-linecap="round" fill="none"/>
+  <path d="M152 372 Q140 330 172 300" stroke="#6b4224" stroke-width="32" stroke-linecap="round" fill="none"/>
+  <path d="M268 360 Q284 322 250 296" stroke="#4e2f17" stroke-width="40" stroke-linecap="round" fill="none"/>
+  <path d="M268 360 Q284 322 250 296" stroke="#7d5030" stroke-width="32" stroke-linecap="round" fill="none"/>
+
+  <!-- scarf tail flying behind -->
+  <path d="M150 182 Q100 170 62 196 Q78 200 70 214 Q110 196 156 206Z" fill="url(#scarf)" stroke="#8f1028" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M70 200 l-14 6 M74 210 l-12 8" stroke="#8f1028" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- body -->
+  <ellipse cx="210" cy="262" rx="82" ry="88" fill="url(#fur)" stroke="#4e2f17" stroke-width="5"/>
+  <ellipse cx="214" cy="276" rx="50" ry="60" fill="url(#belly)"/>
+
+  <!-- arms: left waving up, right out for balance -->
+  <path d="M146 222 Q104 196 96 148" stroke="#4e2f17" stroke-width="38" stroke-linecap="round" fill="none"/>
+  <path d="M146 222 Q104 196 96 148" stroke="#8a5a34" stroke-width="30" stroke-linecap="round" fill="none"/>
+  <circle cx="96" cy="144" r="22" fill="#8a5a34" stroke="#4e2f17" stroke-width="5"/>
+  <ellipse cx="96" cy="140" rx="10" ry="8" fill="#e7a6a0"/>
+  <circle cx="84" cy="126" r="4.5" fill="#e7a6a0"/><circle cx="96" cy="122" r="4.5" fill="#e7a6a0"/><circle cx="108" cy="126" r="4.5" fill="#e7a6a0"/>
+  <path d="M274 228 Q320 240 352 214" stroke="#4e2f17" stroke-width="38" stroke-linecap="round" fill="none"/>
+  <path d="M274 228 Q320 240 352 214" stroke="#8a5a34" stroke-width="30" stroke-linecap="round" fill="none"/>
+  <circle cx="356" cy="210" r="21" fill="#8a5a34" stroke="#4e2f17" stroke-width="5"/>
+
+  <!-- scarf wrap -->
+  <path d="M146 176 Q210 210 276 176 Q282 196 272 208 Q210 236 150 208 Q138 194 146 176Z" fill="url(#scarf)" stroke="#8f1028" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M170 196 Q210 214 252 196" stroke="#ff8a98" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+  <!-- head -->
+  <g transform="rotate(-6 212 112)">
+    <circle cx="142" cy="52" r="30" fill="url(#furHead)" stroke="#4e2f17" stroke-width="5"/>
+    <circle cx="142" cy="54" r="15" fill="#e7a6a0"/>
+    <circle cx="282" cy="52" r="30" fill="url(#furHead)" stroke="#4e2f17" stroke-width="5"/>
+    <circle cx="282" cy="54" r="15" fill="#e7a6a0"/>
+    <ellipse cx="212" cy="116" rx="96" ry="88" fill="url(#furHead)" stroke="#4e2f17" stroke-width="5"/>
+    <!-- cheeks -->
+    <ellipse cx="146" cy="146" rx="16" ry="10" fill="#f08a8a" opacity=".45"/>
+    <ellipse cx="278" cy="146" rx="16" ry="10" fill="#f08a8a" opacity=".45"/>
+    <!-- muzzle -->
+    <ellipse cx="212" cy="160" rx="46" ry="34" fill="#f0cc9c" stroke="#4e2f17" stroke-width="4"/>
+    <path d="M196 140 Q212 130 228 140 Q226 154 212 158 Q198 154 196 140Z" fill="#2a1a10"/>
+    <ellipse cx="206" cy="140" rx="6" ry="3.5" fill="#ffffff" opacity=".7"/>
+    <path d="M212 158 V168 M190 168 Q212 190 234 168" stroke="#2a1a10" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M204 178 Q212 190 220 178 Q212 182 204 178Z" fill="#e8536b"/>
+
+    <!-- goggle strap around the head -->
+    <path d="M118 102 Q126 98 146 96 M278 96 Q298 98 306 102" stroke="#2b2b3a" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M120 101 Q128 98 140 97 M284 97 Q296 98 304 101" stroke="#3ddc97" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="8 6"/>
+    <!-- eyes peeking through the lens -->
+    <g>
+      <ellipse cx="182" cy="100" rx="11" ry="13" fill="#ffffff"/><circle cx="186" cy="102" r="7" fill="#1d1d22"/><circle cx="189" cy="98" r="2.5" fill="#fff"/>
+      <ellipse cx="242" cy="100" rx="11" ry="13" fill="#ffffff"/><circle cx="246" cy="102" r="7" fill="#1d1d22"/><circle cx="249" cy="98" r="2.5" fill="#fff"/>
+    </g>
+    <!-- UPSIDE-DOWN goggles: flat edge on the bottom, nose notch on top, glare at the bottom -->
+    <g transform="rotate(180 212 98)">
+      <path d="M140 84 Q140 70 160 70 H264 Q284 70 284 84 V112 Q284 136 258 136 H236 Q224 136 218 124 Q212 116 206 124 Q200 136 188 136 H166 Q140 136 140 112Z"
+            fill="url(#lens)" fill-opacity=".55" stroke="#2b2b3a" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M156 84 Q176 78 196 82" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".75" fill="none"/>
+      <path d="M232 82 Q246 79 258 82" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".6" fill="none"/>
+      <text x="170" y="129" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-weight="900" fill="#ffffff" letter-spacing="2">BEAR</text>
+    </g>
+  </g>
+
+  <!-- sparkles -->
+  <g fill="#ffffff">
+    <path d="M360 90 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5Z"/>
+    <path d="M40 70 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3Z"/>
+    <path d="M380 300 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/>
+  </g>
+</svg>`;
+
+  MTB.Welcome = {
+    svg: BEAR_SVG,
+    show(onPlay) {
+      const el = document.getElementById('welcome');
+      el.querySelector('.hero').innerHTML = BEAR_SVG;
+      el.classList.remove('hidden');
+      const go = () => {
+        el.classList.add('leaving');
+        setTimeout(() => { el.classList.add('hidden'); el.classList.remove('leaving'); }, 350);
+        window.removeEventListener('keydown', key);
+        onPlay && onPlay();
+      };
+      const key = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+      el.querySelector('#playBtn').onclick = go;
+      window.addEventListener('keydown', key);
+    },
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1215,64 +1391,120 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     ctx.stroke();
   }
 
+  const OUTLINE = '#4e2f17';
+  function outlinedLimb(ctx, pts, w, color) { limb(ctx, pts, w + 1.6, OUTLINE); limb(ctx, pts, w, color); }
+
+  // Side-view upside-down goggles: flat edge at the bottom, nose notch on top, glare low.
+  function goggles(ctx, gx, gy) {
+    ctx.strokeStyle = '#2b2b3a';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(gx - 11, gy + 0.6); ctx.lineTo(gx - 3, gy + 0.2); ctx.stroke(); // strap
+    ctx.strokeStyle = '#3ddc97';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(gx - 10, gy + 0.6); ctx.lineTo(gx - 4, gy + 0.3); ctx.stroke();
+    const lens = new Path2D();
+    lens.moveTo(gx - 3, gy + 3);          // flat bottom edge
+    lens.lineTo(gx + 6.5, gy + 3);
+    lens.quadraticCurveTo(gx + 8, gy + 3, gx + 8, gy + 1);
+    lens.lineTo(gx + 8, gy - 1.6);
+    lens.quadraticCurveTo(gx + 7.6, gy - 3.4, gx + 6, gy - 3.4);
+    lens.quadraticCurveTo(gx + 4.4, gy - 1.4, gx + 2.8, gy - 3.2); // nose notch on TOP
+    lens.lineTo(gx - 1.6, gy - 3.4);
+    lens.quadraticCurveTo(gx - 3, gy - 3.4, gx - 3, gy - 1.6);
+    lens.closePath();
+    const g = ctx.createLinearGradient(0, gy + 3, 0, gy - 3.4);
+    g.addColorStop(0, '#ffd23f');
+    g.addColorStop(0.5, '#ff8a1c');
+    g.addColorStop(1, '#d9387a');
+    ctx.fillStyle = g;
+    ctx.globalAlpha = 0.8;
+    ctx.fill(lens);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#2b2b3a';
+    ctx.lineWidth = 1.5;
+    ctx.lineJoin = 'round';
+    ctx.stroke(lens);
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(gx - 1, gy + 1.6); ctx.lineTo(gx + 3, gy + 1.6); ctx.stroke(); // glare at the bottom
+  }
+
   function bear(ctx, t, air, speed) {
     const crouch = air ? -2 : Math.min(2, speed / 300); // tuck lower at speed
     const hipY = -11 + crouch;
     // legs (back leg first)
-    limb(ctx, [[-9, 4], [-8, -3 + crouch * 0.6], [-3, hipY]], 5.2, FUR_DARK);
-    limb(ctx, [[9, 4], [7, -3 + crouch * 0.6], [3, hipY]], 5.2, FUR);
-    // body
+    outlinedLimb(ctx, [[-9, 4], [-8, -3 + crouch * 0.6], [-3, hipY]], 5.2, FUR_DARK);
+    outlinedLimb(ctx, [[9, 4], [7, -3 + crouch * 0.6], [3, hipY]], 5.2, FUR);
+    const sh = [1.5, -27 + crouch];
+    // back arm (behind the body)
+    const back = air ? [[sh[0] - 2, sh[1]], [-9, sh[1] - 8], [-15, sh[1] - 12]] : [[sh[0] - 2, sh[1]], [-9, sh[1] + 1], [-15, sh[1] - 2]];
+    outlinedLimb(ctx, back, 4.4, FUR_DARK);
+    // body with shading + belly
     ctx.save();
     ctx.translate(0, -20 + crouch);
     ctx.rotate(0.15);
-    ctx.fillStyle = FUR;
-    ctx.beginPath(); ctx.ellipse(0, 0, 9, 11.5, 0, 0, Math.PI * 2); ctx.fill();
+    const bg = ctx.createRadialGradient(-3, -5, 1, 0, 0, 13);
+    bg.addColorStop(0, '#a8703f');
+    bg.addColorStop(1, '#6b4224');
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = OUTLINE;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(0, 0, 9, 11.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = MUZZLE;
     ctx.beginPath(); ctx.ellipse(2.5, 2, 5, 7, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    const sh = [1.5, -27 + crouch];
-    // back arm
-    const back = air ? [[sh[0] - 2, sh[1]], [-9, sh[1] - 8], [-15, sh[1] - 12]] : [[sh[0] - 2, sh[1]], [-9, sh[1] + 1], [-15, sh[1] - 2]];
-    limb(ctx, back, 4.4, FUR_DARK);
     // scarf with flapping tail
     const flap = Math.sin(t * 18) * 2.5;
     ctx.fillStyle = SCARF;
-    ctx.beginPath(); ctx.ellipse(2.5, sh[1] - 1, 7.5, 3, 0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#8f1028';
+    ctx.lineWidth = 0.8;
     ctx.beginPath();
     ctx.moveTo(-3, sh[1] - 2);
     ctx.quadraticCurveTo(-10, sh[1] - 3 + flap, -17, sh[1] - 1 - flap);
     ctx.lineTo(-16, sh[1] + 3 - flap);
     ctx.quadraticCurveTo(-9, sh[1] + 2 + flap, -2, sh[1] + 1);
     ctx.closePath();
-    ctx.fill();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(2.5, sh[1] - 1, 7.5, 3, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     // head
     const hx = 4.5, hy = sh[1] - 9;
+    ctx.strokeStyle = OUTLINE;
+    ctx.lineWidth = 1;
     ctx.fillStyle = FUR;
-    ctx.beginPath(); ctx.arc(hx - 5, hy - 6.5, 3.2, 0, Math.PI * 2); ctx.arc(hx + 4.5, hy - 7, 3.2, 0, Math.PI * 2); ctx.fill();
+    for (const [ex, ey] of [[hx - 5, hy - 6.5], [hx + 4.5, hy - 7]]) {
+      ctx.beginPath(); ctx.arc(ex, ey, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
     ctx.fillStyle = '#e7a6a0';
     ctx.beginPath(); ctx.arc(hx - 5, hy - 6.5, 1.5, 0, Math.PI * 2); ctx.arc(hx + 4.5, hy - 7, 1.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = FUR;
-    ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2); ctx.fill();
+    const hg = ctx.createRadialGradient(hx - 2.5, hy - 3, 1, hx, hy, 9);
+    hg.addColorStop(0, '#b07a46');
+    hg.addColorStop(1, '#6b4224');
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.arc(hx, hy, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(240,138,138,0.45)'; // cheek
+    ctx.beginPath(); ctx.ellipse(hx + 2, hy + 3, 2.4, 1.5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = MUZZLE;
-    ctx.beginPath(); ctx.ellipse(hx + 6, hy + 2, 4.6, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(hx + 6, hy + 2, 4.6, 3.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#2a1a10';
     ctx.beginPath(); ctx.ellipse(hx + 9.6, hy + 0.6, 1.8, 1.4, 0, 0, Math.PI * 2); ctx.fill();
-    // goggles
-    ctx.fillStyle = '#ff9f1c';
-    ctx.beginPath(); ctx.ellipse(hx + 3.5, hy - 2.6, 4, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.beginPath(); ctx.arc(hx + 9.2, hy + 0.1, 0.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#2a1a10';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(hx - 7.5, hy - 3); ctx.lineTo(hx, hy - 2.8); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.8)';
-    ctx.beginPath(); ctx.ellipse(hx + 4.6, hy - 3.4, 1.3, 0.8, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#2a1a10';
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 0.9;
     ctx.beginPath(); ctx.arc(hx + 7, hy + 3.2, 1.6, 0.2, Math.PI - 0.4); ctx.stroke();
+    // eye (seen through the lens)
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.ellipse(hx + 3.6, hy - 2.4, 1.6, 1.9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1d1d22';
+    ctx.beginPath(); ctx.arc(hx + 4.2, hy - 2.2, 1, 0, Math.PI * 2); ctx.fill();
+    goggles(ctx, hx + 2, hy - 2.6);
     // front arm (on top)
     const front = air ? [[sh[0] + 1, sh[1]], [9, sh[1] - 7], [15, sh[1] - 13]] : [[sh[0] + 1, sh[1]], [9, sh[1] + 2], [15, sh[1] + 1]];
-    limb(ctx, front, 4.4, FUR);
-    ctx.fillStyle = FUR_DARK;
-    for (const p of [back[2], front[2]]) { ctx.beginPath(); ctx.arc(p[0], p[1], 2.4, 0, Math.PI * 2); ctx.fill(); }
+    outlinedLimb(ctx, front, 4.4, FUR);
+    ctx.strokeStyle = OUTLINE;
+    ctx.lineWidth = 0.8;
+    for (const [p, c] of [[back[2], FUR_DARK], [front[2], FUR]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(p[0], p[1], 2.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
   }
 
   function tumblingBear(ctx, o, t) {
@@ -1296,6 +1528,13 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     ctx.lineWidth = 1.2;
     // dizzy X eyes
     for (const ex of [-3, 3]) { ctx.beginPath(); ctx.moveTo(ex - 1.3, -19.3); ctx.lineTo(ex + 1.3, -16.7); ctx.moveTo(ex + 1.3, -19.3); ctx.lineTo(ex - 1.3, -16.7); ctx.stroke(); }
+    // goggles knocked up onto his forehead (still upside down)
+    ctx.fillStyle = '#ff8a1c';
+    ctx.strokeStyle = '#2b2b3a';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-6, -22); ctx.lineTo(6, -22); ctx.lineTo(6, -25); ctx.lineTo(1.5, -25); ctx.quadraticCurveTo(0, -23.5, -1.5, -25); ctx.lineTo(-6, -25); ctx.closePath();
+    ctx.fill(); ctx.stroke();
     ctx.restore();
     // little dizzy stars
     ctx.fillStyle = '#ffd23f';
@@ -1375,6 +1614,33 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     ctx.restore();
   }
 
+  function jumpHigher(ctx, P, t) {
+    const a = Math.min(1, t * 4);
+    const bob = Math.sin(t * 6) * 6;
+    const x = Math.min(W - 220, Math.max(220, P.x)), y = Math.max(70, P.y - P.r - 70) + bob;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(x, y);
+    ctx.scale(0.6 + 0.4 * a, 0.6 + 0.4 * a);
+    ctx.font = '900 46px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = '#0b2f66';
+    ctx.strokeText('JUMP HIGHER!', 0, 0);
+    ctx.fillStyle = '#ffd23f';
+    ctx.fillText('JUMP HIGHER!', 0, 0);
+    ctx.fillStyle = '#ffd23f';
+    ctx.strokeStyle = '#0b2f66';
+    ctx.lineWidth = 5;
+    for (const dx of [-195, 195]) {
+      ctx.beginPath();
+      ctx.moveTo(dx, -40); ctx.lineTo(dx - 16, -14); ctx.lineTo(dx - 6, -14); ctx.lineTo(dx - 6, 6); ctx.lineTo(dx + 6, 6); ctx.lineTo(dx + 6, -14); ctx.lineTo(dx + 16, -14); ctx.closePath();
+      ctx.stroke(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
   MTB.Render = {
     draw(ctx, S) {
       const level = S.level;
@@ -1392,6 +1658,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
         spray(ctx, S.spray || []);
         rider(ctx, S.rider, { portal: level.portal, endT: S.endT, t: S.t });
         hud(ctx, S.rider);
+        if (S.jumpHint) jumpHigher(ctx, level.portal, S.jumpHint.t);
       }
       snowfall(ctx, S.t);
     },
@@ -1485,7 +1752,6 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     $('#prevLvl').disabled = S.li === 0;
     $('#nextLvl').disabled = S.li === LEVELS.length - 1;
     $('#nextLvl').classList.toggle('locked', !unlocked(S.li + 1));
-    $('#proBtn').classList.toggle('hidden', Store.isPro());
     const menu = $('#lvlMenu');
     menu.innerHTML = '';
     LEVELS.forEach((lv, i) => {
@@ -1709,6 +1975,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     S.endT = 0;
     S.ended = false;
     S.spray = [];
+    S.jumpHint = null;
     acc = 0;
     document.body.classList.add('riding');
     $('#rideBtn').innerHTML = '■ Stop';
@@ -1722,6 +1989,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     }
     S.mode = 'edit';
     S.rider = null;
+    S.jumpHint = null;
     document.body.classList.remove('riding');
     $('#rideBtn').innerHTML = '▶ Ride';
   }
@@ -1743,12 +2011,29 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
         const more = L.par && n > L.par ? ` Beat par (${L.par}) for 3 stars.` : '';
         showOverlay(L.par ? `Portal reached! ${starStr(st)}` : 'Portal reached! 🎉',
           `Time ${r.t.toFixed(2)}s · top speed ${Math.round(r.maxSpeed * 0.16)} km/h · ${n} piece${n === 1 ? '' : 's'}.${more}`, true);
-      } else if (r.state === 'crashed') {
-        showOverlay('Crashed!', r.msg, false);
+        // Finished the last free level without Pro: pop up the Pro offer on top of the win card.
+        const nxt = S.li + 1;
+        if (LEVELS[nxt] && LEVELS[nxt].premium && !LEVELS[S.li].premium && needsPro(nxt)) setTimeout(() => showPaywall(nxt, true), 700);
       } else {
-        showOverlay('Stopped', r.msg, false);
+        const low = missedLow(r);
+        if (low) S.jumpHint = { t: 0 };
+        const title = low ? 'Jump Higher! ⬆️' : r.state === 'crashed' ? 'Wipeout!' : 'Stopped';
+        const msg = low ? 'The bear passed under the portal. Steepen your kicker or start the drop higher. ' + r.msg : r.msg;
+        showOverlay(title, msg, false);
       }
     }, delay);
+    if (r.state !== 'finished' && missedLow(r)) S.jumpHint = { t: 0 };
+  }
+
+  // True when the rider's closest approach to a floating portal was underneath it.
+  function missedLow(r) {
+    const P = S.level.portal;
+    let best = null, bd = Infinity;
+    for (const [x, y] of r.trail.concat([[r.x, r.y]])) {
+      const d = Math.hypot(x - P.x, y - P.y);
+      if (d < bd) { bd = d; best = [x, y]; }
+    }
+    return !P.ground && !!best && best[1] > P.y + P.r * 0.35; // floating portals only
   }
 
   function showOverlay(title, msg, win) {
@@ -1758,7 +2043,8 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     const hasNext = win && S.li < LEVELS.length - 1;
     $('#ovNext').classList.toggle('hidden', !hasNext);
     if (hasNext) $('#ovNext').textContent = needsPro(S.li + 1) ? '👑 Unlock Pro Runs' : isFree(S.li + 1) ? 'Free Ride →' : 'Next level →';
-    $('#ovRetry').className = hasNext ? 'ghost' : 'primary';
+    $('#ovNext').className = 'btn-next' + (hasNext ? '' : ' hidden') + (hasNext && needsPro(S.li + 1) ? ' pro-next' : '');
+    $('#ovRetry').className = 'btn-ride' + (hasNext ? ' small' : '');
     $('#overlay').classList.remove('hidden');
   }
   function hideOverlay() { $('#overlay').classList.add('hidden'); }
@@ -1774,8 +2060,10 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 
   // ---------- paywall ----------
   let pwTarget = null;
-  function showPaywall(target) {
+  function showPaywall(target, celebrate) {
     pwTarget = target == null ? LEVELS.findIndex((l) => l.premium) : target;
+    $('#pwTitle').textContent = celebrate ? 'Free runs complete! 🎉' : 'Unlock Pro Runs';
+    $('#pwLead').textContent = celebrate ? 'Ready for the big mountain? Keep riding with 5 harder Pro Runs:' : '5 harder levels: multi-gap runs, horizontal crevices and more.';
     const list = $('#pwLevels');
     list.innerHTML = '';
     LEVELS.forEach((lv, i) => {
@@ -1848,7 +2136,6 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   $('#ovNext').onclick = () => goTo(S.li + 1);
   $('#prevLvl').onclick = () => loadLevel(S.li - 1);
   $('#nextLvl').onclick = () => goTo(S.li + 1);
-  $('#proBtn').onclick = () => showPaywall();
   $('#pwClose').onclick = hidePaywall;
   $('#paywall').addEventListener('click', (e) => { if (e.target.id === 'paywall') hidePaywall(); });
   $('#pwBuy').onclick = async () => {
@@ -1939,6 +2226,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
       acc += dt;
       while (acc >= Physics.SUB) { Physics.step(S.rider, S.segs, S.level); acc -= Physics.SUB; }
       updateSpray(dt);
+      if (S.jumpHint) S.jumpHint.t += dt;
       if (S.rider.state !== 'riding') {
         S.endT += dt;
         if (!S.ended) { S.ended = true; onEnd(); }
@@ -1957,6 +2245,9 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   }
 
   $('#ver').textContent = 'v' + MTB.VERSION;
+  $('#wver').textContent = 'v' + MTB.VERSION;
+  MTB.Welcome.show();
+  $('.brand').onclick = () => { if (S.mode === 'edit') MTB.Welcome.show(); };
   load();
   resize();
   Store.init();
