@@ -69,7 +69,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 /* editor */
 #editor { background: var(--panel); border-top: 1px solid var(--line); display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); gap: 10px; padding: 10px 12px; transition: opacity 0.2s; }
-body.riding #editor { opacity: 0.45; pointer-events: none; }
 .strip-wrap { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 #strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
 .chip { flex: 0 0 auto; display: grid; grid-template-columns: auto auto auto; grid-template-rows: auto auto; column-gap: 6px;
@@ -246,6 +245,85 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
   .wsub { grid-column: 2; grid-row: 3; max-width: 260px; }
 }
 
+/* ================= v1.3 editor panel ================= */
+#editor { grid-template-columns: minmax(230px, 280px) minmax(240px, 1fr) minmax(280px, 420px); gap: 14px; padding: 12px 14px; align-items: start; }
+.build-col, .run-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ed-label { font-size: 13px; font-weight: 700; color: #cfe3f8; display: flex; align-items: center; gap: 8px; }
+.ed-label .pill { font-weight: 600; }
+.ed-hint { font-size: 12px; color: var(--muted); padding: 2px 2px 0; }
+.ride-big { width: 100%; font-size: 20px; padding: 12px 16px; border-radius: 14px; }
+
+/* big add-piece tiles */
+#addRow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#addRow button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: var(--panel2); border: 2px dashed #5a82b3; border-radius: 14px; padding: 10px 4px 8px; min-height: 86px; color: #9fd3ff; }
+#addRow button:hover { border-style: solid; border-color: #9fd3ff; }
+#addRow button:active { transform: translateY(1px); background: #22406a; }
+#addRow .addic { background: #d7e7f6; border-radius: 10px; padding: 4px 6px; color: #2f5f92; display: flex; }
+#addRow .pico { width: 58px; height: 40px; }
+#addRow .addlbl { font-weight: 800; font-size: 15px; color: #eaf3ff; }
+
+/* the run, as a vertical list */
+#strip { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overflow-x: hidden; max-height: 210px; padding: 2px 4px 2px 0; }
+.chip { width: 100%; display: grid; grid-template-columns: 26px auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center;
+  padding: 7px 10px; border-radius: 12px; border: 2px solid transparent; background: var(--panel2); }
+.chip .num { grid-row: 1 / 3; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: #2a4a72; color: #cfe3f8; font-size: 13px; font-weight: 800; }
+.chip .ic { grid-row: 1 / 3; grid-column: 2; background: #d7e7f6; border-radius: 9px; padding: 3px 5px; color: #2f5f92; display: flex; }
+.chip .pico { width: 52px; height: 36px; }
+.chip .nm { grid-column: 3; font-weight: 800; font-size: 16px; }
+.chip .sub { grid-column: 3; font-size: 13px; color: var(--muted); }
+.chip.sel { border-color: var(--sel); background: #24406a; }
+.chip.sel .num { background: var(--sel); color: #3a2500; }
+.chip.sel .ic { background: #fff1c2; }
+.chip.bad { border-color: var(--bad); background: #3a1d22; }
+.hic .pico { width: 40px; height: 28px; }
+
+/* while riding: only Ride/Stop stays active */
+body.riding #editor #addRow, body.riding #editor .ed-label, body.riding #editor .run-col, body.riding #editor #props { opacity: 0.45; pointer-events: none; }
+
+@media (max-width: 900px) {
+  #editor { grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr); }
+  #props { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  #editor { grid-template-columns: 1fr; gap: 10px; max-height: 48dvh; overflow-y: auto; }
+  #strip { max-height: 150px; }
+  #addRow button { min-height: 74px; }
+  #addRow .pico { width: 50px; height: 34px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #editor { grid-template-columns: 1fr; gap: 10px; }
+  #strip { max-height: none; overflow: visible; }
+  .ride-big { font-size: 17px; padding: 9px; }
+  #addRow button { min-height: 66px; padding: 6px 2px; }
+  #addRow .pico { width: 44px; height: 30px; }
+  #addRow .addlbl { font-size: 13px; }
+  .chip .pico { width: 40px; height: 28px; }
+}
+
+/* keep Ride reachable when the panel scrolls (phones) */
+#strip { position: relative; }
+@media (max-width: 720px), (orientation: landscape) and (max-height: 520px) {
+  .build-col { position: sticky; top: -12px; z-index: 3; background: var(--panel); padding-top: 12px; margin-top: -12px; padding-bottom: 6px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #strip { max-height: 190px; overflow-y: auto; }
+  .build-col .ed-label { display: none; }
+}
+
+/* 4 piece types: tiles wrap 2x2 when needed */
+#addRow[data-n="1"] { grid-template-columns: repeat(3, 1fr); }
+#addRow[data-n="2"] { grid-template-columns: repeat(3, 1fr); }
+#addRow[data-n="4"] { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#addRow[data-n="4"] button { min-height: 78px; padding: 8px 2px 6px; }
+#addRow[data-n="4"] .pico { width: 46px; height: 32px; }
+#addRow[data-n="4"] .addlbl { font-size: 13px; }
+#lvlMenu { max-height: min(70dvh, 560px); overflow-y: auto; }
+
+#pwLevels.compact { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#pwLevels.compact li { font-size: 13px; padding: 6px 8px; }
+#pwLevels .tag { font-size: 10px; font-weight: 800; background: #a9b4c2; color: #1d2633; border-radius: 5px; padding: 1px 5px; margin-left: 2px; }
+
 </style>
 </head>
 <body>
@@ -270,10 +348,8 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
       </div>
       <div id="hint"></div>
       <div class="spacer"></div>
-      <span id="pieceCount" class="pill"></span>
       <button id="undoBtn" class="ghost" title="Undo (Ctrl/Cmd+Z)" disabled>↶ Undo</button>
       <button id="clearBtn" class="ghost">Clear</button>
-      <button id="rideBtn" class="btn-ride">▶ Ride</button>
     </header>
 
     <main id="stage">
@@ -294,7 +370,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
           <button id="pwClose" class="pwx" aria-label="Close">✕</button>
           <div class="crown">👑</div>
           <h2 id="pwTitle">Unlock Pro Runs</h2>
-          <p class="pwsub"><span id="pwLead">5 harder levels: multi-gap runs, horizontal crevices and more.</span><br><strong id="pwPrice"></strong></p>
+          <p class="pwsub"><span id="pwLead"></span><br><strong id="pwPrice"></strong></p>
           <ul id="pwLevels"></ul>
           <button id="pwBuy" class="primary big">Subscribe</button>
           <button id="pwRestore" class="linkbtn">Restore purchases</button>
@@ -305,13 +381,19 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     </main>
 
     <section id="editor">
-      <div class="strip-wrap">
-        <div id="strip"></div>
+      <div class="build-col">
+        <button id="rideBtn" class="btn-ride ride-big">▶ Ride</button>
+        <div class="ed-label">Tap a piece to add it to your run</div>
         <div id="addRow">
           <button data-add="ramp">+ Ramp</button>
           <button data-add="curve">+ Curve</button>
           <button data-add="gap">+ Gap</button>
+          <button data-add="rail">+ Rail</button>
         </div>
+      </div>
+      <div class="run-col">
+        <div class="ed-label">Your run <span id="pieceCount" class="pill"></span></div>
+        <div id="strip"></div>
       </div>
       <div id="props"></div>
     </section>
@@ -321,7 +403,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
 // Game version. Bump this (and add a CHANGELOG.md entry) for each saved release.
 (function (G) {
   const MTB = (G.MTB = G.MTB || {});
-  MTB.VERSION = '1.2';
+  MTB.VERSION = '1.4';
   MTB.GAME = 'Snowboarding Bear';
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -336,6 +418,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
 // draggable: portal can be moved by the player (Free Ride)
 // premium:   requires the annual subscription
 // tools:     which track pieces can be used (default: all)
+// rails:     fixed grind rails (polylines, left -> right)
 (function (G) {
   const MTB = (G.MTB = G.MTB || {});
   MTB.WORLD = { W: 1600, H: 900 };
@@ -381,6 +464,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     },
     {
       id: 'thread-the-needle',
+      tools: ['ramp', 'curve', 'gap'],
       name: 'Thread the Needle',
       hint: 'New piece: Gap! Fly through the window in the cliff to reach the portal beyond.',
       portal: { x: 1380, y: 470, r: 45 },
@@ -395,6 +479,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     },
     {
       id: 'over-the-wall',
+      tools: ['ramp', 'curve', 'gap'],
       name: 'Over the Wall',
       hint: 'Clear the rock wall, then add a Gap piece to place your own landing ramp.',
       portal: { x: 1400, y: 780, r: 50, ground: true, label: 'BUILD GAP JUMP' },
@@ -407,6 +492,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     // ---------------- Premium levels (subscription) ----------------
     {
       id: 'the-crevice',
+      tools: ['ramp', 'curve', 'gap'],
       name: 'The Crevice',
       premium: true,
       hint: 'Fly flat and fast through the horizontal crack in the rock.',
@@ -422,6 +508,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     },
     {
       id: 'double-trouble',
+      tools: ['ramp', 'curve', 'gap'],
       name: 'Double Trouble',
       premium: true,
       hint: 'Two spike canyons. Gap-jump to a second kicker, then stomp the far landing.',
@@ -440,6 +527,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     },
     {
       id: 'sky-thread',
+      tools: ['ramp', 'curve', 'gap'],
       name: 'Sky Thread',
       premium: true,
       hint: 'Gap over the canyon, then thread the crevice into a floating portal.',
@@ -459,6 +547,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     },
     {
       id: 'stacked-cracks',
+      tools: ['ramp', 'curve', 'gap'],
       name: 'Stacked Cracks',
       premium: true,
       hint: 'Two crevices at different heights. Land between them and line up the second.',
@@ -479,6 +568,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     },
     {
       id: 'triple-canyon',
+      tools: ['ramp', 'curve', 'gap'],
       name: 'Triple Canyon',
       premium: true,
       hint: 'Three canyons in a row. Build a landing and a kicker between each one.',
@@ -495,6 +585,72 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
         { x: 1160, y: 0, w: 160, h: 900 },
       ],
       par: 6,
+      start: START,
+    },
+    // ---------------- Rail levels (Pro) ----------------
+    {
+      id: 'first-grind',
+      name: 'First Grind',
+      premium: true,
+      hint: 'New: rails! Hop onto the rail, grind it over the ice spikes, and land on the far slope.',
+      portal: { x: 1450, y: 690, r: 55, ground: true },
+      ground: [[[980, 640], [1200, 725], [1600, 740]]],
+      rails: [[[560, 420], [900, 560]]],
+      hazards: [{ type: 'spikes', x: 520, y: 860, w: 460, h: 40 }],
+      noBuild: [{ x: 520, y: 0, w: 460, h: 900 }],
+      par: 2,
+      start: START,
+    },
+    {
+      id: 'rail-transfer',
+      name: 'Rail Transfer',
+      premium: true,
+      hint: 'Two rails, one big transfer. Your speed onto the first rail decides if you reach the second.',
+      portal: { x: 1500, y: 705, r: 55, ground: true },
+      ground: [[[1200, 660], [1400, 750], [1600, 760]]],
+      rails: [[[450, 330], [700, 400]], [[900, 540], [1150, 600]]],
+      hazards: [{ type: 'spikes', x: 430, y: 860, w: 770, h: 40 }],
+      noBuild: [{ x: 430, y: 0, w: 770, h: 900 }],
+      par: 2,
+      start: START,
+    },
+    {
+      id: 'rail-bridge',
+      name: 'Rail Bridge',
+      premium: true,
+      hint: 'A long rail spans the canyon. Meet it smooth and flat, then ride it all the way across.',
+      portal: { x: 1480, y: 650, r: 55, ground: true },
+      ground: [[[1160, 600], [1350, 690], [1600, 700]]],
+      rails: [[[520, 520], [1120, 532]]],
+      hazards: [{ type: 'spikes', x: 500, y: 860, w: 650, h: 40 }],
+      noBuild: [{ x: 480, y: 0, w: 680, h: 900 }],
+      par: 2,
+      start: START,
+    },
+    {
+      id: 'kinked-rail',
+      name: 'Kinked Rail',
+      premium: true,
+      hint: 'Down, flat, down. Hold your line through every kink of this rail.',
+      portal: { x: 1480, y: 700, r: 55, ground: true },
+      ground: [[[1040, 600], [1170, 675], [1300, 735], [1600, 748]]],
+      rails: [[[520, 380], [700, 480], [860, 480], [1000, 560]]],
+      hazards: [{ type: 'spikes', x: 500, y: 860, w: 560, h: 40 }],
+      noBuild: [{ x: 480, y: 0, w: 580, h: 900 }],
+      par: 2,
+      start: START,
+    },
+    {
+      id: 'up-rail',
+      name: 'Up-Rail Launch',
+      premium: true,
+      hint: 'Grind up the climbing rail and let it fling you into the floating portal.',
+      portal: { x: 1220, y: 392, r: 62 },
+      ground: [[[0, 870], [1600, 870]]],
+      rails: [[[680, 640], [880, 500]]],
+      hazards: [],
+      noBuild: [{ x: 655, y: 0, w: 945, h: 900 }],
+      par: 2,
       start: START,
     },
     {
@@ -790,6 +946,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
         segs.push({
           ax: a.x, ay: a.y, bx: b.x, by: b.y, tx, ty, nx: ty, ny: -tx, len,
           p: b.p === undefined ? -1 : b.p,
+          rail: !!b.rail,
           minx: Math.min(a.x, b.x), maxx: Math.max(a.x, b.x),
           miny: Math.min(a.y, b.y), maxy: Math.max(a.y, b.y),
         });
@@ -819,6 +976,14 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
           { k: 'radius', label: 'Radius', min: 30, max: 600, step: 5 },
         ],
       },
+      rail: {
+        label: 'Rail', icon: '═',
+        make: () => ({ type: 'rail', angle: 20, length: 200 }),
+        params: [
+          { k: 'angle', label: 'Grade', min: -40, max: 70, step: 1 },
+          { k: 'length', label: 'Length', min: 40, max: 600, step: 5 },
+        ],
+      },
       gap: {
         label: 'Gap', icon: '⇢',
         make: () => ({ type: 'gap', width: 180, drop: 60, landAngle: 30 }),
@@ -837,7 +1002,8 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
       lines.push(cur);
       let x = D.x2, y = D.y, h = 0;
       const ends = [];
-      const push = (i) => cur.push({ x, y, p: i });
+      let railMode = false;
+      const push = (i) => cur.push(railMode ? { x, y, p: i, rail: true } : { x, y, p: i });
 
       const turnTo = (target, R, i) => {
         const diff = target - h;
@@ -856,6 +1022,13 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
       };
 
       pieces.forEach((pc, i) => {
+        railMode = pc.type === 'rail';
+        if (pc.type === 'rail') {
+          turnTo(pc.angle, this.BLEND_R * 0.6, i);
+          x += Math.cos(rad(h)) * pc.length;
+          y += Math.sin(rad(h)) * pc.length;
+          push(i);
+        } else
         if (pc.type === 'ramp') {
           turnTo(pc.angle, this.BLEND_R, i);
           x += Math.cos(rad(h)) * pc.length;
@@ -876,9 +1049,14 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
       return { lines, segments: makeSegments(lines), ends, pen: { x, y, h } };
     },
 
+    // Fixed grind rails that are part of a level (polylines, left -> right)
+    railLines(level) {
+      return (level.rails || []).map((pl) => pl.map(([x, y]) => ({ x, y, p: -3, rail: true })));
+    },
+
     groundSegments(level) {
       const lines = level.ground.map((pl) => pl.map(([x, y]) => ({ x, y, p: -2 })));
-      return makeSegments(lines);
+      return makeSegments(lines.concat(this.railLines(level)));
     },
 
     // Returns a Set of piece indices that cross blocked areas or leave the world.
@@ -912,6 +1090,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
       if (pc.type === 'curve') {
         return pc.turn >= 0 ? `${pc.turn}° up` : `${-pc.turn}° over`;
       }
+      if (pc.type === 'rail') return `${Math.abs(pc.angle)}° ${pc.angle >= 0 ? 'down' : 'up'} · ${pc.length}`;
       return `${pc.width} wide`;
     },
   };
@@ -935,7 +1114,8 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     SUB: 1 / 480,      // fixed sub-step
     CRASH_IMPACT: 430, // max normal speed absorbed on landing
     CRASH_ANGLE: 65,   // max bike-vs-ground mismatch on landing (deg)
-    ROLL: 12,          // rolling resistance
+    ROLL: 12,          // rolling resistance on snow
+    ROLL_RAIL: 2,      // grinding a rail barely slows you down
     DRAG: 0.00008,     // air drag
     TIME_LIMIT: 45,
     PEDAL_TIME: 0,     // (unused for the snowboard)
@@ -1013,7 +1193,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
       r.vy += this.G * dt;
       const sp = Math.hypot(r.vx, r.vy);
       if (sp > 0) {
-        const dec = (this.DRAG * sp * sp + (r.grounded ? this.ROLL : 0)) * dt;
+        const dec = (this.DRAG * sp * sp + (r.grounded ? (r.onRail ? this.ROLL_RAIL : this.ROLL) : 0)) * dt;
         const f = Math.max(0, sp - dec) / sp;
         r.vx *= f; r.vy *= f;
       }
@@ -1030,11 +1210,12 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
           return this.crash(r, 'Face-plant! That transition is too tight. Use a bigger radius.');
         }
         r.grounded = true;
+        r.onRail = !!c.seg.rail;
         r.air = 0;
         r.ang = lerpAng(r.ang, gAng, 1 - Math.exp(-40 * dt));
       } else {
         r.air += dt;
-        if (r.air > 0.04) r.grounded = false;
+        if (r.air > 0.04) { r.grounded = false; r.onRail = false; }
         if (!r.grounded) {
           const va = r.vx >= 0 ? Math.atan2(r.vy, r.vx) : Math.atan2(-r.vy, -r.vx);
           r.ang = lerpAng(r.ang, va, 1 - Math.exp(-1.6 * dt));
@@ -1222,8 +1403,53 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     ctx.stroke();
   }
 
+  // Metal grind rail on posts
+  function drawRail(ctx, pts) {
+    if (pts.length < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // posts
+    ctx.strokeStyle = '#3b4350';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    let acc = 0;
+    for (let k = 0; k < pts.length; k++) {
+      if (k) acc += Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y);
+      if (k === 0 || k === pts.length - 1 || acc >= 70) {
+        acc = 0;
+        ctx.moveTo(pts[k].x, pts[k].y + 3);
+        ctx.lineTo(pts[k].x, Math.min(H, pts[k].y + 3 + 900));
+      }
+    }
+    ctx.stroke();
+    // tube
+    const path = () => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); };
+    path(); ctx.strokeStyle = '#1f2630'; ctx.lineWidth = 11; ctx.stroke();
+    path(); ctx.strokeStyle = '#8f9bab'; ctx.lineWidth = 7.5; ctx.stroke();
+    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y - 1.8) : ctx.moveTo(p.x, p.y - 1.8)));
+    ctx.strokeStyle = '#eef3f9'; ctx.lineWidth = 2.4; ctx.stroke();
+    // end caps
+    ctx.fillStyle = '#1f2630';
+    for (const q of [pts[0], pts[pts.length - 1]]) { ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+
+  // Split a track polyline into snow runs and rail runs
+  function surfaces(ctx, L) {
+    let run = [L[0]], isRail = !!(L[1] && L[1].rail);
+    const flush = () => { if (run.length > 1) (isRail ? drawRail(ctx, run) : snowSurface(ctx, run, true)); };
+    for (let k = 1; k < L.length; k++) {
+      const r = !!L[k].rail;
+      if (r !== isRail) { flush(); run = [L[k - 1]]; isRail = r; }
+      run.push(L[k]);
+    }
+    flush();
+  }
+
   function ground(ctx, level) {
     for (const pl of level.ground) snowSurface(ctx, pl.map(([x, y]) => ({ x, y })), true);
+    for (const L of MTB.Track.railLines(level)) drawRail(ctx, L);
   }
 
   function zones(ctx, level) {
@@ -1288,7 +1514,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
       for (const s of built.segments) if (s.p === idx) { ctx.moveTo(s.ax, s.ay); ctx.lineTo(s.bx, s.by); }
       ctx.stroke();
     };
-    for (const L of built.lines) if (L.length > 1) snowSurface(ctx, L, true);
+    for (const L of built.lines) if (L.length > 1) surfaces(ctx, L);
     if (opts.invalid) for (const i of opts.invalid) mark(i, 'rgba(255,50,50,0.85)', 14);
     if (opts.selected != null && opts.editing) mark(opts.selected, 'rgba(255,190,40,0.9)', 12);
 
@@ -1430,15 +1656,15 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     ctx.beginPath(); ctx.moveTo(gx - 1, gy + 1.6); ctx.lineTo(gx + 3, gy + 1.6); ctx.stroke(); // glare at the bottom
   }
 
-  function bear(ctx, t, air, speed) {
-    const crouch = air ? -2 : Math.min(2, speed / 300); // tuck lower at speed
+  function bear(ctx, t, air, speed, grind) {
+    const crouch = air ? -2 : grind ? 2.5 : Math.min(2, speed / 300); // tuck lower at speed
     const hipY = -11 + crouch;
     // legs (back leg first)
     outlinedLimb(ctx, [[-9, 4], [-8, -3 + crouch * 0.6], [-3, hipY]], 5.2, FUR_DARK);
     outlinedLimb(ctx, [[9, 4], [7, -3 + crouch * 0.6], [3, hipY]], 5.2, FUR);
     const sh = [1.5, -27 + crouch];
     // back arm (behind the body)
-    const back = air ? [[sh[0] - 2, sh[1]], [-9, sh[1] - 8], [-15, sh[1] - 12]] : [[sh[0] - 2, sh[1]], [-9, sh[1] + 1], [-15, sh[1] - 2]];
+    const back = air ? [[sh[0] - 2, sh[1]], [-9, sh[1] - 8], [-15, sh[1] - 12]] : grind ? [[sh[0] - 2, sh[1]], [-10, sh[1] - 3], [-19, sh[1] - 4]] : [[sh[0] - 2, sh[1]], [-9, sh[1] + 1], [-15, sh[1] - 2]];
     outlinedLimb(ctx, back, 4.4, FUR_DARK);
     // body with shading + belly
     ctx.save();
@@ -1500,7 +1726,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     ctx.beginPath(); ctx.arc(hx + 4.2, hy - 2.2, 1, 0, Math.PI * 2); ctx.fill();
     goggles(ctx, hx + 2, hy - 2.6);
     // front arm (on top)
-    const front = air ? [[sh[0] + 1, sh[1]], [9, sh[1] - 7], [15, sh[1] - 13]] : [[sh[0] + 1, sh[1]], [9, sh[1] + 2], [15, sh[1] + 1]];
+    const front = air ? [[sh[0] + 1, sh[1]], [9, sh[1] - 7], [15, sh[1] - 13]] : grind ? [[sh[0] + 1, sh[1]], [10, sh[1] - 3], [19, sh[1] - 5]] : [[sh[0] + 1, sh[1]], [9, sh[1] + 2], [15, sh[1] + 1]];
     outlinedLimb(ctx, front, 4.4, FUR);
     ctx.strokeStyle = OUTLINE;
     ctx.lineWidth = 0.8;
@@ -1562,13 +1788,14 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     ctx.translate(0, -7.2 * s);
     ctx.scale(1.8 * s, 1.8 * s);
     board(ctx);
-    bear(ctx, opts.t, !r.grounded, Math.hypot(r.vx || 0, r.vy || 0));
+    bear(ctx, opts.t, !r.grounded, Math.hypot(r.vx || 0, r.vy || 0), !!r.onRail && r.grounded);
     ctx.restore();
   }
 
   function spray(ctx, parts) {
     for (const p of parts) {
-      ctx.fillStyle = `rgba(255,255,255,${Math.max(0, p.life / p.max) * 0.9})`;
+      const a = Math.max(0, p.life / p.max);
+      ctx.fillStyle = p.spark ? `rgba(255,${170 + Math.round(80 * a)},60,${a})` : `rgba(255,255,255,${a * 0.9})`;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     }
   }
@@ -1732,7 +1959,8 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     S.lastEnd = null;
     history = [];
     document.querySelectorAll('[data-add]').forEach((b) => b.classList.toggle('hidden', !allowed(b.dataset.add)));
-    const fresh = Object.keys(Track.TYPES).filter((k) => allowed(k) && !save.seenTools.includes(k));
+    $('#addRow').dataset.n = Object.keys(Track.TYPES).filter(allowed).length;
+    const fresh = ['ramp', 'curve', 'gap', 'rail'].filter((k) => allowed(k) && !save.seenTools.includes(k));
     if (fresh.length) {
       save.seenTools.push(...fresh);
       setTimeout(() => toast(`🎉 New piece unlocked: ${fresh.map((k) => Track.TYPES[k].label).join(' + ')}!`), 300);
@@ -1797,6 +2025,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
   const ICONS = {
     ramp: '<svg viewBox="0 0 40 28" class="pico"><path d="M3 5 L37 21 L37 27 L3 27 Z" fill="#eef5fb"/><path d="M3 5 L37 21" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>',
     curve: '<svg viewBox="0 0 40 28" class="pico"><path d="M3 4 Q8 23 22 23 Q32 23 37 11 L37 27 L3 27 Z" fill="#eef5fb"/><path d="M3 4 Q8 23 22 23 Q32 23 37 11" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>',
+    rail: '<svg viewBox="0 0 40 28" class="pico"><path d="M8 13 V27 M20 17.5 V27 M32 22 V27" stroke="#4b5563" stroke-width="2.2"/><path d="M3 10 L37 23" stroke="#2d3440" stroke-width="5" stroke-linecap="round"/><path d="M3 10 L37 23" stroke="#a9b4c2" stroke-width="3" stroke-linecap="round"/><path d="M4 9 L36 21.6" stroke="#fff" stroke-width="1" stroke-linecap="round"/><path d="M14 9 l3 -4 M22 12 l4 -5 M18 10 l-1 -5" stroke="#ff9f1c" stroke-width="1.4" stroke-linecap="round"/></svg>',
     gap: '<svg viewBox="0 0 40 28" class="pico"><path d="M1 15 Q8 15 12 10 L12 27 L1 27 Z M28 12 L39 21 L39 27 L28 27 Z" fill="#eef5fb"/><path d="M1 15 Q8 15 12 10 M28 12 L39 21" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M13 8 Q20 -1 27 10" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 3" fill="none"/></svg>',
   };
 
@@ -1839,9 +2068,20 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
       b.onclick = () => select(i);
       strip.appendChild(b);
     });
-    if (!S.pieces.length) strip.innerHTML = '<div class="empty">No pieces yet. Add a ramp to drop in!</div>';
+    if (!S.pieces.length) strip.innerHTML = '<div class="empty">Your run is empty. Tap <b>+ Ramp</b> to start building!</div>';
+    else {
+      const tip = document.createElement('div');
+      tip.className = 'ed-hint';
+      tip.textContent = 'Tap a piece here (or on the hill) to adjust it.';
+      strip.appendChild(tip);
+    }
+    // keep the selected piece visible inside the list without scrolling the whole panel
     const selEl = strip.querySelector('.chip.sel');
-    if (selEl) selEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (selEl && strip.scrollHeight > strip.clientHeight) {
+      const top = selEl.offsetTop - strip.offsetTop, bottom = top + selEl.offsetHeight;
+      if (top < strip.scrollTop) strip.scrollTop = top - 4;
+      else if (bottom > strip.scrollTop + strip.clientHeight) strip.scrollTop = bottom - strip.clientHeight + 4;
+    }
   }
 
   function fmt(pc, k, v) {
@@ -2063,13 +2303,16 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
   function showPaywall(target, celebrate) {
     pwTarget = target == null ? LEVELS.findIndex((l) => l.premium) : target;
     $('#pwTitle').textContent = celebrate ? 'Free runs complete! 🎉' : 'Unlock Pro Runs';
-    $('#pwLead').textContent = celebrate ? 'Ready for the big mountain? Keep riding with 5 harder Pro Runs:' : '5 harder levels: multi-gap runs, horizontal crevices and more.';
+    const nPro2 = LEVELS.filter((l) => l.premium).length;
+    $('#pwLead').textContent = celebrate ? `Ready for the big mountain? Keep riding with ${nPro2} harder Pro Runs:` : `${nPro2} harder levels: multi-gap runs, crevices, grind rails and more.`;
+    const nPro = LEVELS.filter((l) => l.premium).length;
     const list = $('#pwLevels');
+    list.classList.toggle('compact', nPro > 6);
     list.innerHTML = '';
     LEVELS.forEach((lv, i) => {
       if (!lv.premium) return;
       const li = document.createElement('li');
-      li.innerHTML = `<span class="lvnum">${i + 1}</span>${lv.name}<small>${lv.hint}</small>`;
+      li.innerHTML = nPro > 6 ? `<span class="lvnum">${i + 1}</span>${lv.name}${lv.rails ? ' <span class="tag">rails</span>' : ''}` : `<span class="lvnum">${i + 1}</span>${lv.name}<small>${lv.hint}</small>`;
       list.appendChild(li);
     });
     $('#pwPrice').textContent = Store.CONFIG.priceLabel;
@@ -2170,7 +2413,7 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
     return false;
   }
   document.querySelectorAll('[data-add]').forEach((b) => {
-    b.innerHTML = `${ICONS[b.dataset.add]}<span>+ ${Track.TYPES[b.dataset.add].label}</span>`;
+    b.innerHTML = `<span class="addic">${ICONS[b.dataset.add]}</span><span class="addlbl">+ ${Track.TYPES[b.dataset.add].label}</span>`;
     b.onclick = () => addPiece(b.dataset.add);
   });
   window.addEventListener('keydown', (e) => {
@@ -2208,8 +2451,15 @@ body.riding #rideBtn { background: linear-gradient(180deg, #ff8a6e, #ef4b2f); co
       const n = Math.min(4, Math.round(sp / 160));
       for (let i = 0; i < n; i++) {
         const tx = r.x - c * 38, ty = r.y - s * 38 + c * 7; // tail of the board
-        S.spray.push({ x: tx, y: ty, vx: -c * sp * 0.25 + (Math.random() - 0.5) * 60, vy: -s * sp * 0.25 - 60 - Math.random() * 90,
-          r: 1.5 + Math.random() * 2.5, life: 0.5 + Math.random() * 0.3, max: 0.8 });
+        if (r.onRail) {
+          // grinding: bright sparks from under the board
+          const bx = r.x - c * (Math.random() * 20 - 4), by = r.y - s * (Math.random() * 20 - 4) + c * 9;
+          S.spray.push({ x: bx, y: by, vx: -c * sp * 0.35 + (Math.random() - 0.5) * 120, vy: -s * sp * 0.35 - 40 - Math.random() * 120,
+            r: 1 + Math.random() * 1.4, life: 0.25 + Math.random() * 0.2, max: 0.45, spark: true });
+        } else {
+          S.spray.push({ x: tx, y: ty, vx: -c * sp * 0.25 + (Math.random() - 0.5) * 60, vy: -s * sp * 0.25 - 60 - Math.random() * 90,
+            r: 1.5 + Math.random() * 2.5, life: 0.5 + Math.random() * 0.3, max: 0.8 });
+        }
       }
     }
     for (const p of S.spray) { p.vy += 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
