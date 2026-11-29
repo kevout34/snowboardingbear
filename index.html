@@ -403,7 +403,7 @@ body.riding #editor #addRow, body.riding #editor .ed-label, body.riding #editor 
 // Game version. Bump this (and add a CHANGELOG.md entry) for each saved release.
 (function (G) {
   const MTB = (G.MTB = G.MTB || {});
-  MTB.VERSION = '1.4';
+  MTB.VERSION = '1.5';
   MTB.GAME = 'Snowboarding Bear';
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -814,6 +814,9 @@ body.riding #editor #addRow, body.riding #editor .ed-label, body.riding #editor 
   const MTB = (G.MTB = G.MTB || {});
 
   const CONFIG = {
+    // Master switch. false = no paywall: every level is free (handy while testing).
+    // Set to true to bring the Pro Runs subscription back.
+    paywallEnabled: false,
     priceLabel: '$4.99 / year',
     productId: 'snowboarding_bear_pro_annual',       // App Store Connect product id
     entitlementId: 'pro',                       // RevenueCat entitlement id
@@ -846,6 +849,7 @@ body.riding #editor #addRow, body.riding #editor .ed-label, body.riding #editor 
     onChange(fn) { listeners.push(fn); },
 
     isPro() {
+      if (!CONFIG.paywallEnabled) return true;
       const e = readEnt();
       return !!(e && e.active && (!e.expires || e.expires > Date.now()));
     },
@@ -1986,7 +1990,7 @@ body.riding #editor #addRow, body.riding #editor .ed-label, body.riding #editor 
       if (lv.premium && !(LEVELS[i - 1] && LEVELS[i - 1].premium)) {
         const h = document.createElement('div');
         h.className = 'lvsep';
-        h.innerHTML = Store.isPro() ? '👑 Pro Runs' : `👑 Pro Runs <span>${Store.CONFIG.priceLabel}</span>`;
+        h.innerHTML = !Store.CONFIG.paywallEnabled ? 'Expert runs' : Store.isPro() ? '👑 Pro Runs' : `👑 Pro Runs <span>${Store.CONFIG.priceLabel}</span>`;
         menu.appendChild(h);
       }
       if (lv.draggable) { const h = document.createElement('div'); h.className = 'lvsep'; h.textContent = 'Sandbox'; menu.appendChild(h); }
